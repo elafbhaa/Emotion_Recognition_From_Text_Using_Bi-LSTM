@@ -24,10 +24,10 @@ st.markdown(
         <div style="font-size:32px; font-weight:800; color:#1F2A37; line-height:1.2; margin-top:8px;">Emotion Recognition from Text</div>
         <div style="font-size:22px; font-weight:600; color:#1F2A37; margin-top:5px;">Using Deep Learning</div>
         <div style="display:flex; justify-content:center; gap:35px; margin-top:18px; font-size:42px;">
-            <div style="text-align:center;"><div>🥺</div><div style="font-size:11px; color:#555; margin-top:4px;">Sad</div></div>
+            <div style="text-align:center;"><div>😢</div><div style="font-size:11px; color:#555; margin-top:4px;">Sad</div></div>
             <div style="text-align:center;"><div>😐</div><div style="font-size:11px; color:#555; margin-top:4px;">Neutral</div></div>
             <div style="text-align:center;"><div>😊</div><div style="font-size:11px; color:#555; margin-top:4px;">Happy</div></div>
-            <div style="text-align:center;"><div>💗</div><div style="font-size:11px; color:#555; margin-top:4px;">Love</div></div>
+            <div style="text-align:center;"><div>😍</div><div style="font-size:11px; color:#555; margin-top:4px;">Love</div></div>
         </div>
     </div>
     """,
@@ -61,9 +61,9 @@ st.markdown(
 
 colors = {
     "happy": ("😊", "#FF9800"),
-    "love": ("💗", "#E91E63"),
+    "love": ("😍", "#E91E63"),
     "neutral": ("😐", "#9E9E9E"),
-    "sad": ("🥺", "#2196F3")
+    "sad": ("😢", "#2196F3")
 }
 
 if st.button("Predict Emotion ✨", use_container_width=True):
