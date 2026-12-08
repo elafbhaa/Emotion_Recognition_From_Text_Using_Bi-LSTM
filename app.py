@@ -1,18 +1,31 @@
 import streamlit as st
-import numpy as np
 import pickle
-import keras
+import numpy as np
+from tensorflow.keras.models import load_model
 from keras.preprocessing.sequence import pad_sequences
 import tensorflow as tf
 
-model = tf.keras.models.load_model("bilstm_model_fixed.keras", safe_mode=False)
+model = load_model("bilstm_model_fixed2.keras", safe_mode=False)
 
 with open("tokenizer.pkl", "rb") as f:
     tokenizer = pickle.load(f)
 with open("id_to_label.pkl", "rb") as f:
     id_to_label = pickle.load(f)
 
-st.set_page_config(page_title="SHEIN Emotion Detection", page_icon="💗")
+# FIX: if dict is reversed (label -> id), flip it to (id -> label)
+if isinstance(list(id_to_label.keys())[0], str):
+    id_to_label = {v: k for k, v in id_to_label.items()}
+
+# CHANGED: the app must clean text the same way as training
+import re
+def clean_text(text):
+    text = str(text).lower()
+    text = re.sub(r'http\S+|www\S+', '', text)
+    text = re.sub(r"[^a-z0-9\s'!?]", ' ', text)
+    text = re.sub(r'([!?])', r' \1 ', text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+st.set_page_config(page_title="SHEIN Emotion Detection", page_icon="✨")
 
 # --- HEADER ---
 st.markdown(
@@ -70,8 +83,8 @@ if st.button("Predict Emotion ✨", use_container_width=True):
     if user_input.strip() == "":
         st.warning("Please enter a review first!")
     else:
-        seq = tokenizer.texts_to_sequences([user_input])
-        padded = pad_sequences(seq, maxlen=100, padding="post")
+        seq = tokenizer.texts_to_sequences([clean_text(user_input)])
+        padded = pad_sequences(seq, maxlen=120, padding="post", truncating="post")
         pred = model.predict(padded, verbose=0)[0]
         predicted_id = int(np.argmax(pred))
         label = str(id_to_label[predicted_id]).lower().strip()
@@ -83,19 +96,27 @@ if st.button("Predict Emotion ✨", use_container_width=True):
             <div style="text-align:center; padding:30px 20px 20px 20px; border-radius:15px; background:#F8FAFC; border:1.5px solid #D1D5DB; margin-top:15px;">
                 <div style="font-size:95px; line-height:1;">{emoji}</div>
                 <div style="font-size:28px; font-weight:bold; color:#94A3B8; margin-top:12px; text-transform: capitalize;">{label}</div>
-            </div>
+               <div style="font-size:14px; color:#D1D5DB; margin-top:8px;">{pred[predicted_id]*100:.2f}%</div>
             """,
             unsafe_allow_html=True
         )
 
+        # --- ALL PERCENTAGES - HIDDEN UNTIL CLICK ---
+        with st.expander("🔍 Show All Emotions %"):
+            order = np.argsort(pred)[::-1]
+            for i in order:
+                emo = str(id_to_label[i]).lower().strip()
+                pct = pred[i] * 100
+                e, c = colors.get(emo, ("😐", "#9E9E9E"))
+                st.write(f"{e} **{emo}**: {pct:.2f}%")
+                st.progress(float(pred[i]))
+
 # --- FOOTER ---
-
-
 st.markdown(
     """
     <div style="text-align:center; margin-top:40px; padding-top:20px; border-top:1px solid #E5E7EB;">
-        <div style="font-size:12px; color:#9CA3AF;">© 2026 Developed by <span style="color:#E91E63; font-weight:bold;">Elaf Bahaa Aldein ❤️</span></div>
-        <div style="font-size:12px; color:#9CA3AF; margin-top:4px;">SHEIN Emotion Recognition | Using Deep Learning | All Rights Reserved</div>
+        <div style="font-size:12px; color:#9CA3AF;">Developed by <span style="color:#E91E63; font-weight:bold;">Elaf Bahaa Aldein ❤️</span></div>
+        <div style="font-size:12px; color:#9CA3AF; margin-top:4px;">SHEIN Emotion Recognition | Using Deep Learning</div>
     </div>
     """,
     unsafe_allow_html=True
