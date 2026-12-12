@@ -1,3 +1,3 @@
 This project is part of Epsilon AI - Deep Learning Course
 
-Live Link: https://elaf-emotion-recognition-from-text.streamlit.app/ 
+Live Link: https://elaf_shein-emotion-recognition.streamlit.app 
